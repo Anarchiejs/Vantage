@@ -23,6 +23,8 @@ type Result struct {
 	Cards    []model.ProjectCard
 	Sessions []model.Session
 	Journal  []model.JournalEntry
+	// Warnings name notes that look like project cards but are not read as one.
+	Warnings []string
 }
 
 // Read walks Markdown files in lexical order, skipping hidden directories.
@@ -54,12 +56,15 @@ func Read(root string) (Result, error) {
 		}
 		result.Notes = append(result.Notes, note)
 		parts := strings.Split(note.Path, "/")
-		if len(parts) == 3 && parts[0] == "Projects" && parts[2] == parts[1]+".md" && note.Type == "project" {
+		if looksLikeCard(parts) && !inList(projectTypes, note.Type) {
+			result.Warnings = append(result.Warnings, fmt.Sprintf("%s sits where a project card goes but is not read as one: its front matter needs `type: project` (or `projet`) and must be valid YAML", note.Path))
+		}
+		if folder, ok := projectCardFolder(parts, note.Type); ok {
 			source := meta.first("source_path")
 			if !absolutePath(source) {
 				source = ""
 			}
-			card := model.ProjectCard{Name: note.Title, Status: meta.first("status"), SourcePath: source,
+			card := model.ProjectCard{Name: note.Title, Folder: folder, Status: meta.first("status"), SourcePath: source,
 				Branch: strings.TrimSpace(meta.first("branch")), Updated: note.Updated, VerifiedOn: meta.first("verified_on"),
 				VerifiedCommit: leadingSHA(meta.first("verified_commit")), ExpectedNotes: meta.values("expected_notes"),
 				Extra: meta.repos()}
@@ -70,7 +75,7 @@ func Read(root string) (Result, error) {
 			}
 			result.Cards = append(result.Cards, card)
 		}
-		if note.Folder == "Sessions" && note.Type == "session" {
+		if isSession(note.Folder, note.Type) {
 			result.Sessions = append(result.Sessions, model.Session{NotePath: note.Path,
 				Date: meta.first("date"), Project: linkTarget(meta.first("project")), AI: linkTarget(meta.first("ai"))})
 		}
@@ -146,6 +151,12 @@ type metadata map[string]yaml.Node
 
 func (m metadata) values(key string) []string {
 	node, ok := m[key]
+	for _, alias := range keyAliases[key] {
+		if ok {
+			break
+		}
+		node, ok = m[alias]
+	}
 	if !ok {
 		return nil
 	}
@@ -166,6 +177,12 @@ func (m metadata) values(key string) []string {
 // repos reads a sequence of paths, or of maps with path and branch.
 func (m metadata) repos() []model.RepoRef {
 	node, ok := m["repos"]
+	for _, alias := range keyAliases["repos"] {
+		if ok {
+			break
+		}
+		node, ok = m[alias]
+	}
 	if !ok || node.Kind != yaml.SequenceNode {
 		return nil
 	}

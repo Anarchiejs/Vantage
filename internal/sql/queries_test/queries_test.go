@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Anarchiejs/Vantage/internal/fixtures"
 	"github.com/Anarchiejs/Vantage/internal/db"
 	"github.com/Anarchiejs/Vantage/internal/ingest"
 	"github.com/Anarchiejs/Vantage/internal/sql/gen"
@@ -46,7 +47,7 @@ func prepare(t *testing.T) *sql.DB {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if summary.Commits != 42 || len(summary.Warnings) > 0 {
+	if summary.Commits != 42 || len(fixtures.Unexpected(summary.Warnings)) > 0 {
 		t.Fatalf("import: %+v", summary)
 	}
 	return b

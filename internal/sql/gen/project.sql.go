@@ -278,7 +278,7 @@ func (q *Queries) ProjectAI(ctx context.Context, projectID *int64) ([]ProjectAIR
 }
 
 const projectByID = `-- name: ProjectByID :one
-SELECT id, name, status, source_path, card_updated, verified_commit, verified_on, branch, expected_notes FROM project WHERE id=?1
+SELECT id, name, folder, status, source_path, card_updated, verified_commit, verified_on, branch, expected_notes FROM project WHERE id=?1
 `
 
 // Primary-key lookup leaves nullable metadata unchanged.
@@ -288,6 +288,7 @@ func (q *Queries) ProjectByID(ctx context.Context, id int64) (Project, error) {
 	err := row.Scan(
 		&i.ID,
 		&i.Name,
+		&i.Folder,
 		&i.Status,
 		&i.SourcePath,
 		&i.CardUpdated,
@@ -301,7 +302,8 @@ func (q *Queries) ProjectByID(ctx context.Context, id int64) (Project, error) {
 
 const projectNotes = `-- name: ProjectNotes :many
 SELECT n.title FROM project p JOIN note n ON n.path IN
- ('Projects/' || p.name || '/' || p.name || ' - Summary.md', 'Projects/' || p.name || '/' || p.name || ' - Detail.md')
+ (p.folder || '/' || p.name || '/' || p.name || ' - Summary.md', p.folder || '/' || p.name || '/' || p.name || ' - Detail.md',
+  p.folder || '/' || p.name || '/' || p.name || ' - Resume.md', p.folder || '/' || p.name || '/' || p.name || ' - Detaille.md')
 WHERE p.id=?1 ORDER BY n.title
 `
 

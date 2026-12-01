@@ -11,7 +11,7 @@ LEFT JOIN repository d ON d.id=c.repository_id
 LEFT JOIN note n ON search_index.source='note' AND n.path=search_index.ref
 LEFT JOIN session s ON s.note_id=n.id
 LEFT JOIN project p ON p.id=coalesce(d.project_id,s.project_id) OR
- (d.project_id IS NULL AND s.project_id IS NULL AND substr(n.path,1,length('Projects/' || p.name || '/'))='Projects/' || p.name || '/')
+ (d.project_id IS NULL AND s.project_id IS NULL AND substr(n.path,1,length(p.folder || '/' || p.name || '/'))=p.folder || '/' || p.name || '/')
 WHERE (sqlc.narg(source) IS NULL OR search_index.source=sqlc.narg(source))
  AND (sqlc.narg(project) IS NULL OR p.name=sqlc.narg(project))
  AND (sqlc.narg(folder) IS NULL OR n.folder=sqlc.narg(folder))

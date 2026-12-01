@@ -85,7 +85,8 @@ WHERE project_id=sqlc.arg(project_id) AND ai IS NOT NULL GROUP BY ai ORDER BY ai
 -- name: ProjectNotes :many
 -- Match both the title and the project folder so same-titled notes elsewhere are excluded.
 SELECT n.title FROM project p JOIN note n ON n.path IN
- ('Projects/' || p.name || '/' || p.name || ' - Summary.md', 'Projects/' || p.name || '/' || p.name || ' - Detail.md')
+ (p.folder || '/' || p.name || '/' || p.name || ' - Summary.md', p.folder || '/' || p.name || '/' || p.name || ' - Detail.md',
+  p.folder || '/' || p.name || '/' || p.name || ' - Resume.md', p.folder || '/' || p.name || '/' || p.name || ' - Detaille.md')
 WHERE p.id=sqlc.arg(project_id) ORDER BY n.title;
 
 -- name: ProjectRepositories :many

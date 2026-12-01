@@ -14,6 +14,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Anarchiejs/Vantage/internal/fixtures"
 	"github.com/Anarchiejs/Vantage/internal/db"
 	"github.com/Anarchiejs/Vantage/internal/ingest"
 )
@@ -41,7 +42,7 @@ func serveurFixtures(t *testing.T) http.Handler {
 		Repos: map[string]string{"Atlas": filepath.Join(r, "testdata", "repos", "alpha"), "Compass": filepath.Join(r, "testdata", "repos", "beta")},
 		Today: "2026-03-31",
 	})
-	if err != nil || len(b.Warnings) > 0 {
+	if err != nil || len(fixtures.Unexpected(b.Warnings)) > 0 {
 		t.Fatalf("import : %v %v", err, b.Warnings)
 	}
 	ro, err := db.OpenReadOnly(path)

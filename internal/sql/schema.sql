@@ -9,6 +9,7 @@
 CREATE TABLE project (
     id              INTEGER PRIMARY KEY,          -- rowid alias: autoincremented, free
     name            TEXT    NOT NULL UNIQUE,
+    folder          TEXT    NOT NULL DEFAULT 'Projects', -- vault folder of the card: Projects, or Projets in a French vault
     status          TEXT,                         -- card front matter (in progress, paused, ...)
     source_path     TEXT,                         -- primary repository copy
     card_updated    TEXT,

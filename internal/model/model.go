@@ -37,9 +37,11 @@ type RepoRef struct {
 	Branch string
 }
 
-// ProjectCard is the note `Projects/<Name>/<Name>.md` for a project.
+// ProjectCard is the note `<Folder>/<Name>/<Name>.md` for a project, where Folder is
+// `Projects` or, in a French vault, `Projets`.
 type ProjectCard struct {
 	Name           string
+	Folder         string
 	Status         string
 	SourcePath     string
 	Branch         string

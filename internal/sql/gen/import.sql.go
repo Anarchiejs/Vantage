@@ -488,9 +488,10 @@ func (q *Queries) UpsertNote(ctx context.Context, arg UpsertNoteParams) (int64, 
 
 const upsertProject = `-- name: UpsertProject :one
 
-INSERT INTO project (name, status, source_path, card_updated, verified_commit, verified_on, branch, expected_notes)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO project (name, folder, status, source_path, card_updated, verified_commit, verified_on, branch, expected_notes)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (name) DO UPDATE SET
+    folder = excluded.folder,
     status = excluded.status,
     source_path = excluded.source_path,
     card_updated = excluded.card_updated,
@@ -503,6 +504,7 @@ RETURNING id
 
 type UpsertProjectParams struct {
 	Name           string  `json:"name"`
+	Folder         string  `json:"folder"`
 	Status         *string `json:"status"`
 	SourcePath     *string `json:"source_path"`
 	CardUpdated    *string `json:"card_updated"`
@@ -517,6 +519,7 @@ type UpsertProjectParams struct {
 func (q *Queries) UpsertProject(ctx context.Context, arg UpsertProjectParams) (int64, error) {
 	row := q.queryRow(ctx, q.upsertProjectStmt, upsertProject,
 		arg.Name,
+		arg.Folder,
 		arg.Status,
 		arg.SourcePath,
 		arg.CardUpdated,

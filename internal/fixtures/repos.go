@@ -323,3 +323,15 @@ func git(dir string, extra []string, args ...string) error {
 	}
 	return nil
 }
+
+// Unexpected drops the one import warning the fixture vault is built to raise:
+// Projects/Draft/Draft.md has invalid YAML on purpose.
+func Unexpected(warnings []string) []string {
+	var rest []string
+	for _, warning := range warnings {
+		if !strings.HasPrefix(warning, "Projects/Draft/Draft.md ") {
+			rest = append(rest, warning)
+		}
+	}
+	return rest
+}

@@ -7,6 +7,7 @@ import (
 	"runtime"
 	"testing"
 
+	"github.com/Anarchiejs/Vantage/internal/fixtures"
 	"github.com/Anarchiejs/Vantage/internal/db"
 )
 
@@ -51,7 +52,7 @@ func TestImportIdempotent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(b1.Warnings) > 0 {
+	if len(fixtures.Unexpected(b1.Warnings)) > 0 {
 		t.Fatalf("warnings: %v", b1.Warnings)
 	}
 	if b1.Repos != 2 || b1.Commits != 42 {

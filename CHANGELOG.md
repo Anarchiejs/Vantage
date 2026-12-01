@@ -6,6 +6,7 @@ The project is now named Vantage. It is a local application built for Obsidian. 
 
 ### Added
 
+- French vaults are read again, without translating the cards: `Projets/<Name>/<Name>.md`, `type: projet`, `chemin_source`, `statut`, `technos`, `verifie_commit`, `verifie_le`, `maj`, and the session fields `projet` and `ia` are accepted next to the English names, and `en cours` counts like `in progress`. Each project remembers the folder of its card (migration `0004_project_folder.sql`; run `vantage migrate` or import again). A project card whose front matter is not valid YAML is now reported by `import` instead of being skipped silently.
 - Linux and macOS launchers `install.sh`, `build.sh`, and `start.sh`, next to the Windows `.cmd` scripts.
 - `start.sh` and `start.cmd` take a port (`--port` / `-Port`, default 7878) and a repository remap (`--repos` / `-Repos`). `<vault>/.vantage/repos` supplies the same remap, with paths relative to the vault. If only `.observatoire/repos` exists, it is still read and a warning is printed. The sample vault maps Atlas and Compass onto `testdata/repos`, so that vault imports Git history on Windows, Linux, and macOS. The start scripts create those repositories when they are missing.
 - `start.sh` remembers the vault path (`$XDG_DATA_HOME/vantage/vault.txt` on Linux, `~/Library/Application Support/Vantage/vault.txt` on macOS). If a path was stored under the previous Observatoire directory, the start script still reads it, warns, and then writes the Vantage location.

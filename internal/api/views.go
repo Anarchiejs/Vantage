@@ -16,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Anarchiejs/Vantage/internal/model"
 	"github.com/Anarchiejs/Vantage/internal/sql/gen"
 )
 
@@ -264,7 +265,7 @@ func (s *Server) project(w http.ResponseWriter, r *http.Request) {
 	for _, commit := range since {
 		res.SinceSession = append(res.SinceSession, CommitSince{Date: commit.Date, Ref: commit.Ref, Title: textOrEmpty(commit.Title), Since: textOrEmpty(commit.Since)})
 	}
-	res.ObsidianURL = s.obsidianURL(ctx, filepath.ToSlash(filepath.Join("Projects", row.Name, row.Name+".md")))
+	res.ObsidianURL = s.obsidianURL(ctx, filepath.ToSlash(filepath.Join(row.Folder, row.Name, row.Name+".md")))
 	writeJSON(w, res)
 }
 
@@ -314,7 +315,7 @@ func (s *Server) health(r *http.Request, project gen.Project) (Health, error) {
 	if project.Status != nil {
 		status = strings.ToLower(strings.TrimSpace(*project.Status))
 	}
-	watched := status == "in progress" || status == "active" || status == "ongoing"
+	watched := model.IsWatchedStatus(status)
 	dormant, err := s.q.DormantProjects(ctx, s.cfg.Today())
 	if err != nil {
 		return health, err
@@ -331,9 +332,9 @@ func (s *Server) health(r *http.Request, project gen.Project) (Health, error) {
 		if project.Status != nil && strings.TrimSpace(*project.Status) != "" {
 			shown = *project.Status
 		}
-		health.ActivityNote = fmt.Sprintf("Not dormant: status %q is outside in progress, active, and ongoing.", shown)
+		health.ActivityNote = fmt.Sprintf("Not dormant: status %q is outside in progress, active, ongoing, en cours, and actif.", shown)
 	case listed:
-		health.ActivityNote = "Dormant: status is in progress, active, or ongoing, and the last commit is missing or older than 30 days."
+		health.ActivityNote = "Dormant: status is in progress, active, ongoing, en cours, or actif, and the last commit is missing or older than 30 days."
 	default:
 		health.ActivityNote = "Not dormant: status is watched and the last commit is within 30 days."
 	}

@@ -1,6 +1,7 @@
 {
   "id": 1,
   "name": "Atlas",
+  "folder": "Projects",
   "status": "active",
   "source_path": null,
   "card_updated": "2026-10-26",

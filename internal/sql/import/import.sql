@@ -2,9 +2,10 @@
 
 -- name: UpsertProject :one
 -- Create the project or update its card fields; return its id in both cases.
-INSERT INTO project (name, status, source_path, card_updated, verified_commit, verified_on, branch, expected_notes)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO project (name, folder, status, source_path, card_updated, verified_commit, verified_on, branch, expected_notes)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (name) DO UPDATE SET
+    folder = excluded.folder,
     status = excluded.status,
     source_path = excluded.source_path,
     card_updated = excluded.card_updated,

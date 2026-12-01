@@ -55,6 +55,7 @@ func Import(ctx context.Context, base *sql.DB, opt Options) (Summary, error) {
 	if err != nil {
 		return summary, fmt.Errorf("read vault: %w", err)
 	}
+	summary.Warnings = append(summary.Warnings, res.Warnings...)
 	projects, err := writeVault(ctx, base, res, opt.Vault, &summary)
 	if err != nil {
 		return summary, fmt.Errorf("write vault: %w", err)
@@ -137,6 +138,7 @@ func writeVault(ctx context.Context, base *sql.DB, res ivault.Result, vault stri
 	for _, card := range res.Cards {
 		id, err := q.UpsertProject(ctx, gen.UpsertProjectParams{
 			Name:           card.Name,
+			Folder:         card.Folder,
 			Status:         empty(card.Status),
 			SourcePath:     empty(card.SourcePath),
 			CardUpdated:    empty(card.Updated),

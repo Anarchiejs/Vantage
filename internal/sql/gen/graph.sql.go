@@ -211,7 +211,7 @@ func (q *Queries) NoteByID(ctx context.Context, id int64) (NoteByIDRow, error) {
 
 const noteProject = `-- name: NoteProject :many
 SELECT p.id, p.name FROM note n JOIN project p
- ON substr(n.path, 1, length('Projects/' || p.name || '/')) = 'Projects/' || p.name || '/'
+ ON substr(n.path, 1, length(p.folder || '/' || p.name || '/')) = p.folder || '/' || p.name || '/'
  OR p.id = (SELECT s.project_id FROM session s WHERE s.note_id = n.id)
 WHERE n.id = ?1 ORDER BY length(p.name) DESC LIMIT 1
 `
@@ -221,7 +221,7 @@ type NoteProjectRow struct {
 	Name string `json:"name"`
 }
 
-// Project a note belongs to: a note under Projects/<name>/ or a session assigned to the project.
+// Project a note belongs to: a note under <folder>/<name>/ (Projects or Projets) or a session assigned to the project.
 // Zero or one row; the longest matching name wins when folder names nest.
 func (q *Queries) NoteProject(ctx context.Context, id int64) ([]NoteProjectRow, error) {
 	rows, err := q.query(ctx, q.noteProjectStmt, noteProject, id)

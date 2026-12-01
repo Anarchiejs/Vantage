@@ -23,8 +23,8 @@ func TestReadFixture(t *testing.T) {
 		t.Fatalf("counts notes/cards/sessions/journal = %d/%d/%d/%d", len(r.Notes), len(r.Cards), len(r.Sessions), len(r.Journal))
 	}
 	want := []model.ProjectCard{
-		{Name: "Atlas", Status: "active", Updated: "2026-10-26", VerifiedOn: "2026-10-26", VerifiedCommit: "a1b2c3d", Technologies: []string{"Go", "TypeScript"}},
-		{Name: "Compass", Status: "archived", SourcePath: "C:/Fixtures/Compass", Updated: "2026-07-01", VerifiedOn: "2026-07-01", VerifiedCommit: "deadbeef", Technologies: []string{"Markdown"}},
+		{Name: "Atlas", Folder: "Projects", Status: "active", Updated: "2026-10-26", VerifiedOn: "2026-10-26", VerifiedCommit: "a1b2c3d", Technologies: []string{"Go", "TypeScript"}},
+		{Name: "Compass", Folder: "Projects", Status: "archived", SourcePath: "C:/Fixtures/Compass", Updated: "2026-07-01", VerifiedOn: "2026-07-01", VerifiedCommit: "deadbeef", Technologies: []string{"Markdown"}},
 	}
 	if !reflect.DeepEqual(r.Cards, want) {
 		t.Fatalf("cards: %#v", r.Cards)

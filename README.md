@@ -34,7 +34,23 @@ technologies:
 # My project
 ```
 
-`source_path` must be an absolute path to a Git repository. On Linux that looks like `/home/you/dev/my-project`, and on macOS like `/Users/you/dev/my-project`. Without it, the card is still a project and still has notes, and it has no commits. `status: in progress` is the exact string used to decide that a quiet project is dormant.
+A French vault is read as it is, with no translation. The card sits in `Projets/<Name>/<Name>.md` and uses the French keys. Both vocabularies are accepted, even in the same vault:
+
+| English | French |
+|---|---|
+| folder `Projects/` | folder `Projets/` |
+| `type: project` | `type: projet` |
+| `source_path` | `chemin_source` |
+| `status` (`in progress`) | `statut` (`en cours`) |
+| `technologies` | `technos` |
+| `verified_commit`, `verified_on` | `verifie_commit`, `verifie_le` |
+| `updated` | `maj` |
+| `branch`, `expected_notes`, `repos` | `branche`, `notes_attendues`, `depots` |
+| session `project`, `ai` | session `projet`, `ia` |
+
+The notes expected beside a card are `<Name> - Summary` and `<Name> - Detail`, or `<Name> - Resume` and `<Name> - Detaille`. A card whose YAML cannot be parsed is not a project: `import` prints a warning that names the note.
+
+`source_path` must be an absolute path to a Git repository. On Linux that looks like `/home/you/dev/my-project`, and on macOS like `/Users/you/dev/my-project`. Without it, the card is still a project and still has notes, and it has no commits. A quiet project is dormant when its status is `in progress`, `active`, `ongoing`, `en cours`, or `actif`.
 
 The sample Compass card still says `source_path: C:/Fixtures/Compass`. That folder is not a repository on Linux or macOS. `testdata/vault/.vantage/repos` maps the names Atlas and Compass onto `testdata/repos`, with paths relative to the vault, so `import` reads both histories on every OS. A hidden directory is not a note. See [Port and repository paths](#port-and-repository-paths).
 

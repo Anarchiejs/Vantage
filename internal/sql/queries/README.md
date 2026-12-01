@@ -5,7 +5,7 @@
 - `char(8230)` is the requested snippet separator (U+2026), while SQL sources stay ASCII to avoid sqlc's truncation problem.
 - Nullable computed fields may be `interface{}` in sqlc structs (notably Search.Date); they contain a string or nil. The API converts them to its contract. ProjectAI expects a `*int64` (nullable column).
 - Calendar.Projects is a string separated by char(31), empty when there is no project. Sessions also touch a project, even without a commit that day.
-- DormantProjects.Days is -1 for a project with no commit; only projects whose status is exactly `in progress` are selected.
+- DormantProjects.Days is -1 for a project with no commit; only projects whose status is `in progress`, `active`, `ongoing`, `en cours`, or `actif` are selected.
 - Graph links are directed, deduplicated, and without loops; degree is the sum of incoming and outgoing degrees on those same links. Path search follows them in both directions, at most six edges, including the start.
 - The latest measurements are chosen per repository before aggregation to the project. Language shares are fractions between 0 and 1, zero when the total is zero.
 - Views without a time bound (timeline, AI, health) read the whole history. Bounded series do not include future days of the current month or week.

@@ -9,6 +9,7 @@ import (
 	"runtime"
 	"testing"
 
+	"github.com/Anarchiejs/Vantage/internal/fixtures"
 	"github.com/Anarchiejs/Vantage/internal/db"
 	"github.com/Anarchiejs/Vantage/internal/ingest"
 	"github.com/Anarchiejs/Vantage/internal/sql/gen"
@@ -42,7 +43,7 @@ func baseFixture(t *testing.T) *sql.DB {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result.Commits != 42 || len(result.Warnings) != 0 {
+	if result.Commits != 42 || len(fixtures.Unexpected(result.Warnings)) != 0 {
 		t.Fatalf("import: %+v", result)
 	}
 	return b

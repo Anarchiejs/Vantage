@@ -73,6 +73,7 @@ type Note struct {
 type Project struct {
 	ID             int64   `json:"id"`
 	Name           string  `json:"name"`
+	Folder         string  `json:"folder"`
 	Status         *string `json:"status"`
 	SourcePath     *string `json:"source_path"`
 	CardUpdated    *string `json:"card_updated"`

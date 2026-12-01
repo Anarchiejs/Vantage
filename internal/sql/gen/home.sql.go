@@ -117,7 +117,7 @@ SELECT p.id, p.name, max(c.date_utc) AS last_commit,
  CAST(coalesce(julianday(?1)-julianday(max(c.local_day)), -1) AS INTEGER) AS days
 FROM project p LEFT JOIN repository d ON d.project_id=p.id
 LEFT JOIN commit_git c ON c.repository_id=d.id AND c.local_day <= ?1
-WHERE lower(trim(p.status)) IN ('in progress', 'active', 'ongoing') GROUP BY p.id
+WHERE lower(trim(p.status)) IN ('in progress', 'active', 'ongoing', 'en cours', 'actif') GROUP BY p.id
 HAVING max(c.local_day) IS NULL OR max(c.local_day)<date(?1, '-30 days')
 ORDER BY p.name
 `
@@ -200,7 +200,7 @@ SELECT count(*) FROM (
   FROM project p
   LEFT JOIN repository d ON d.project_id = p.id
   LEFT JOIN commit_git c ON c.repository_id = d.id AND c.local_day <= ?1
-  WHERE lower(trim(coalesce(p.status, ''))) NOT IN ('in progress', 'active', 'ongoing')
+  WHERE lower(trim(coalesce(p.status, ''))) NOT IN ('in progress', 'active', 'ongoing', 'en cours', 'actif')
   GROUP BY p.id
   HAVING max(c.local_day) IS NULL OR max(c.local_day) < date(?1, '-30 days')
 )

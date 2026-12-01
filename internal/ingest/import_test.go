@@ -118,3 +118,49 @@ func mustScan(t *testing.T, base *sql.DB, query string, dest *int) {
 		t.Fatal(err)
 	}
 }
+
+// A French vault (Projets/, chemin_source, statut, projet, ia) imports like an English one,
+// and the notes of a project are matched to it through the folder of its card.
+func TestImportFrenchVault(t *testing.T) {
+	root := t.TempDir()
+	alpha := filepath.Join(root, "alpha")
+	makeRepo(t, alpha)
+	vault := filepath.Join(root, "coffre")
+	writeFile(t, filepath.Join(vault, "Projets", "Alpha", "Alpha.md"), "---\ntype: projet\nstatut: en cours\nchemin_source: "+alpha+"\ntechnos:\n  - \"[[Go]]\"\nverifie_commit: deadbeef\n---\n# Alpha\n")
+	writeFile(t, filepath.Join(vault, "Projets", "Alpha", "Alpha - Resume.md"), "Projet : [[Alpha]]\n")
+	writeFile(t, filepath.Join(vault, "Go.md"), "# Go\n")
+	writeFile(t, filepath.Join(vault, "Journal.md"), "- 2026-11-02 - [[Claude Code|Claude]] - [[Alpha]] : essai.\n")
+	writeFile(t, filepath.Join(vault, "Sessions", "2026-11-02 - Alpha - essai.md"), "---\ntype: session\ndate: 2026-11-02\nprojet: \"[[Alpha]]\"\nia: \"[[Claude Code|Claude]]\"\n---\n# Essai\n")
+
+	base, err := db.Open(filepath.Join(root, "vantage.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { base.Close() })
+	if err := db.Migrate(base); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Import(context.Background(), base, Options{Vault: vault, Today: "2026-11-05"}); err != nil {
+		t.Fatal(err)
+	}
+	var folder, status, ai string
+	if err := base.QueryRow(`SELECT folder, status FROM project WHERE name='Alpha'`).Scan(&folder, &status); err != nil || folder != "Projets" || status != "en cours" {
+		t.Fatalf("project folder=%q status=%q err=%v", folder, status, err)
+	}
+	var commits, sessions, techs int
+	mustScan(t, base, `SELECT count(*) FROM commit_git`, &commits)
+	mustScan(t, base, `SELECT count(*) FROM session WHERE project_id=(SELECT id FROM project WHERE name='Alpha')`, &sessions)
+	mustScan(t, base, `SELECT count(*) FROM project_technology`, &techs)
+	if commits != 1 || sessions != 1 || techs != 1 {
+		t.Fatalf("commits=%d sessions=%d techs=%d", commits, sessions, techs)
+	}
+	if err := base.QueryRow(`SELECT ai FROM session`).Scan(&ai); err != nil || ai != "Claude Code" {
+		t.Fatalf("ai=%q err=%v", ai, err)
+	}
+	// The Resume note belongs to the project through the Projets/ folder.
+	var owner string
+	err = base.QueryRow(`SELECT p.name FROM note n JOIN project p ON substr(n.path,1,length(p.folder||'/'||p.name||'/'))=p.folder||'/'||p.name||'/' WHERE n.title='Alpha - Resume'`).Scan(&owner)
+	if err != nil || owner != "Alpha" {
+		t.Fatalf("owner=%q err=%v", owner, err)
+	}
+}
