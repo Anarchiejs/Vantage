@@ -98,7 +98,7 @@ The program is the same binary on each system. Paths inside a vault are stored w
 | | Windows | Linux | macOS |
 |---|---|---|---|
 | Git | [Git for Windows](https://git-scm.com/download/win), or `winget install --id Git.Git -e` | `git` from the distribution | Xcode command line tools, or Homebrew `git` |
-| Go | 1.26.11 (`go.mod`). `winget install --id GoLang.Go -e` | 1.26.11 from [go.dev/dl](https://go.dev/dl/) | 1.26.11 from [go.dev/dl](https://go.dev/dl/) or Homebrew |
+| Go | 1.26.12 (`go.mod`). `winget install --id GoLang.Go -e` | 1.26.12 from [go.dev/dl](https://go.dev/dl/) | 1.26.12 from [go.dev/dl](https://go.dev/dl/) or Homebrew |
 | Node.js | 22.12 or newer. `winget install --id OpenJS.NodeJS.LTS -e` | 22.12 or newer from [nodejs.org](https://nodejs.org/) | 22.12 or newer from [nodejs.org](https://nodejs.org/) or Homebrew |
 
 `install.cmd` installs anything missing through winget. `install.sh` installs Git through the system package manager (Homebrew on macOS) when the `git` command is missing, and downloads the official Go and Node.js builds into `~/.local/opt` when the copies on `PATH` are missing or older than the versions above. Add the printed `PATH` line to your shell profile if you want those copies in new terminals. The scripts find them on their own either way.

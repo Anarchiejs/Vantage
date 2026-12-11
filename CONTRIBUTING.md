@@ -6,7 +6,7 @@ Vantage is maintained by [Anarchy](https://github.com/Anarchiejs). Issues and pu
 
 Windows, Linux, and macOS. CI runs the Go tests on all three, and runs the install and build scripts there too.
 
-- Go 1.26.11 (`go.mod`)
+- Go 1.26.12 (`go.mod`)
 - Node.js 22.12 or newer
 - Git
 
