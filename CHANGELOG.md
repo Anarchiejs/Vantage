@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
 The project is now named Vantage. It is a local application built for Obsidian. It runs on Windows, Linux, and macOS.
 
