@@ -186,7 +186,7 @@ WITH code_langs AS (
  -- Data and documentation formats (JSON, YAML, Markdown...) only win when the project has no code at all.
  SELECT project_id, lang_name, ROW_NUMBER() OVER (PARTITION BY project_id ORDER BY
    lang_name IN ('JSON','JSONL','YAML','XML','CSV','TSV','SVG','Markdown','Plain Text','Text','License','TOML','INI',
-               'gitignore','Docker ignore','ReStructuredText','AsciiDoc','Properties File','Jupyter') ,
+               'gitignore','Docker ignore','CloudFormation (JSON)','CloudFormation (YAML)','ReStructuredText','AsciiDoc','Properties File','Jupyter') ,
    line_count DESC, lang_name) AS place FROM code_langs
 )
 SELECT p.id, p.name, p.status, count(c.sha) AS commits, max(c.date_utc) AS last_commit,
